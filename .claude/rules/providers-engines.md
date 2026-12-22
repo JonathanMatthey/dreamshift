@@ -25,6 +25,8 @@ paths:
   - "server/agentloop-stream.test.ts"
   - "server/unsentloop.test.ts"
   - "server/loopunread.test.ts"
+  - "server/toolresult.ts"
+  - "server/toolresult.test.ts"
   - "web/vendors.ts"
   - "web/inuse.ts"
   - "server/modelready.ts"
@@ -86,5 +88,7 @@ Provider account cards show the email returned by Codex account/read or stored b
 On shared servers each ready non-Claude provider account has an immutable source person and an independently assignable owner. Administrators set the owner and team grants in Models (⋯ › Sharing). A new or replaced identity starts private: its person owns it and nobody else sees or uses it until an admin shares it (`observe` in `server/providersharing.ts`). An admin's sharing is marked as chosen (`chosen`, never sent to a client). Entries from before this rule that are still company-owned and shared with everyone without that mark (the old default, which an admin's earlier choice of exactly that cannot be told apart from) are made private to their person on the first read (`privateByDefault`); other sharing an admin set (named people, another owner) stays. Signing in again, a replaced key, an OpenRouter sign-in again and an admin's edit of the provider keep the entry with its owner and grants; another email of the same person gets a new id with the same owner and grants. Only a cleared key, a duplicate sign-in and removing the provider drop it. Other members see only explicitly granted accounts and can use them for status, model listing, and task runs: for Antigravity and Codex, `deploy/taskdesk-as --shared-from <src>` copies only the source person's auth token into a private folder of the running member (written as that member via `setpriv`, never as root) while the task process still runs strictly as the member; for key-based providers, `readSharedKeyFor` resolves an explicitly granted member's key. Revoking a grant drops cached models immediately and stops shared execution. "Check again" and usage caps act on the account's source, and on a colleague's account only an admin may use them.
 
 To resolve an account without starting a task, call POST /api/providers/:id/select-account with an optional account ID in pin. The service uses this member’s saved /account-order, then eligible owned and shared accounts. It checks grants again after the live provider and limit check. It returns account metadata or null.
+
+A connector's MCP result as text, for the own loop's model and the chat's tool rows: `toolResultText` in `server/toolresult.ts`; what each content type gives is in `docs/maintainers/agent-loop.md`. Tests `server/toolresult.test.ts`.
 
 See also (notes that name the same files; read them before you change shared rules): `session-reattach-relay`, `usage-costs`, `web-shell`, `model-routing`.
